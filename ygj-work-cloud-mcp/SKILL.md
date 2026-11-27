@@ -1,36 +1,36 @@
 ---
 name: ygj-work-cloud-mcp
-description: 通过 ygj-work-cloud-mcp 接口读写工作云数据，覆盖应用、部门、法人主体、人员与人员所属部门、模型（表单/流程）、权限视图、模型记录（列表/详情/字段变更历史/回收站）、关联表单组件候选记录、Excel 导入任务与结果、数据归档记录、条件计算任务，另含 8 支写工具（保存记录 / 批量改字段 / 单条与批量删除 / 回收站恢复 / 发起流程 / 条件计算重算 / 关联表单批量重建）。当用户提到工作云、工作云应用、表单模型、流程模型、权限视图、模型记录、表单数据、删除记录、恢复记录、新增或修改记录、发起流程、导入记录、归档记录、条件计算、字段变更历史、部门、人员、法人主体等操作时使用本技能。
-version: 2026.11.27.1
+description: 通过 ygj-work-cloud-mcp 接口读写工作云数据，覆盖应用、部门、法人主体、人员与人员所属部门、模型（表单/流程）、权限视图、模型记录（列表/详情/字段变更历史/回收站）、关联表单组件候选记录、Excel 导入模板与任务结果、导入错误明细、数据归档记录、条件计算任务，另含 10 支写工具（保存记录 / 批量改字段 / 单条与批量删除 / 回收站恢复 / 发起流程 / 条件计算重算 / 关联表单批量重建 / 提交 Excel 导入 / 上传业务文件）。当用户提到工作云、工作云应用、表单模型、流程模型、权限视图、模型记录、表单数据、删除记录、恢复记录、新增或修改记录、发起流程、导入记录、导入模板、导入错误明细、归档记录、条件计算、字段变更历史、上传附件、部门、人员、法人主体等操作时使用本技能。
+version: 2026.11.27.2
 ---
 
 # ygj-work-cloud-mcp 接口
 
 通过 `ygj-work-cloud-mcp` 这个工作云 MCP，从「接通」用到「取到数据」，必要时按纪律写入。
 
-**环境：生产** `https://api-chishu.lifesega.com/v1/mcp`｜**共 27 个工具**（2026-11-27 实测 `tools/list`）｜其中 **19 个只读查询**、**8 个写工具**（保存 / 改字段 / 删除 ×2 / 恢复 / 发起流程 / 重算 / 重建）。
+**环境：生产** `https://api-chishu.lifesega.com/v1/mcp`｜**共 31 个工具**（2026-11-27 实测 `tools/list`）｜其中 **21 个只读查询**、**10 个写工具**（保存 / 改字段 / 删除 ×2 / 恢复 / 发起流程 / 重算 / 重建 / 提交 Excel 导入 / 上传业务文件）。
 
-> ⚠️ **接口标签说明**：服务端 `tools/list` **不返回标签字段**（工具定义只有 `name` / `title` / `description` / `inputSchema` / `outputSchema`）。当前凭据可见的 27 个工具全部以 `work_` 开头，即「工作云」这一组；若需要其他标签的接口，必须换用被授权到对应标签的 MCP 账号。
+> ⚠️ **接口标签说明**：服务端 `tools/list` **不返回标签字段**（工具定义只有 `name` / `title` / `description` / `inputSchema` / `outputSchema`）。当前凭据可见的 31 个工具全部以 `work_` 开头，即「工作云」这一组；若需要其他标签的接口，必须换用被授权到对应标签的 MCP 账号。
 >
-> ✅ **本次实测**（2026-11-27）：`work_apps_list`、`work_departments_search`、`work_legal_entities_search`、`work_users_departments_list`、`work_models_list`、`work_models_views`、`work_models_form_info`、`work_models_flow_from_info`、`work_models_components`、`work_models_records_search`、`work_models_records_data`、`work_models_records_changes_search`、`work_models_recycle_bin_search`、`work_models_archives_search`、`work_models_calctask_search`、`work_models_imports_list`、`work_models_imports_result` 已真实调用并核对返回结构。其中归档 / 条件计算 / 回收站三个只读工具实测返回**空集**，只确认了分页包络，记录字段以 `outputSchema` 为准。
+> ✅ **本次实测**（2026-11-27）：`work_apps_list`、`work_departments_search`、`work_legal_entities_search`、`work_users_departments_list`、`work_models_list`、`work_models_views`、`work_models_form_info`、`work_models_flow_from_info`、`work_models_components`、`work_models_records_search`、`work_models_records_data`、`work_models_records_changes_search`、`work_models_recycle_bin_search`、`work_models_archives_search`、`work_models_calctask_search`、`work_models_imports_list`、`work_models_imports_result`、**`work_models_imports_download_template`**、**`work_models_imports_errors`** 已真实调用并核对返回结构。其中归档 / 条件计算 / 回收站三个只读工具实测返回**空集**，只确认了分页包络，记录字段以 `outputSchema` 为准。
 >
-> ⚠️ **未执行**：`work_users_search`（会返回人员原始手机号、证件号，避免无必要拉取）、`work_models_components_related_records`（测试租户无关联表单组件），以及**全部 8 支写工具**（避免污染生产数据，仅核对 schema）。这些工具的运行时返回与错误文案以首次实际调用为准。
+> ⚠️ **未执行**：`work_users_search`（会返回人员原始手机号、证件号，避免无必要拉取）、`work_models_components_related_records`（测试租户无关联表单组件），以及**全部 10 支写工具**（避免污染生产数据，仅核对 schema）。这些工具的运行时返回与错误文案以首次实际调用为准。
 >
 > 🔌 **首次加载**：先读同目录 `mcp.json` 建立连接，再进入 §A / §B。连接参数只认这个文件。
 
 ## 全局铁律
 
-1. **能力边界优先。** 先判断问题是否在 27 个工具范围内，再选工具，不许试错式调用。**没有「处理审批（同意/驳回/转交/撤销）」接口**；能发起的只有 `work_models_process_start`。
-2. **写操作是破坏性或对外可见操作，默认不执行。** 8 支写工具全部适用：① 必须用户明确要求才调用；② 调用前列出「模型 + 字段 + 记录 ID + 影响条数」让用户确认；③ 优先最小范围（单条优先于批量、指定记录优先于全量）；④ **禁止遍历列表批量删改**；⑤ 写后必须回读验证（铁律 11）。逐工具的确认要点见 §B3.7 / §B3.8。
+1. **能力边界优先。** 先判断问题是否在 31 个工具范围内，再选工具，不许试错式调用。**没有「处理审批（同意/驳回/转交/撤销）」接口**；能发起的只有 `work_models_process_start`。
+2. **写操作是破坏性或对外可见操作，默认不执行。** 10 支写工具全部适用：① 必须用户明确要求才调用；② 调用前列出「模型 + 字段 + 记录 ID + 影响条数」让用户确认；③ 优先最小范围（单条优先于批量、指定记录优先于全量）；④ **禁止遍历列表批量删改**；⑤ 写后必须回读验证（铁律 11）。逐工具的确认要点见 §B3.7 / §B3.8 / §B3.9。
 3. **不猜 ID。** `appId`、`formId`、`authGroupId`、`fieldId`、`formRecordId`、`formDataId`、`deptId` 都必须从上游工具取，不得编造、不得跨模型复用。
-4. **`authGroupId` 是只读查询的权限视图闸门，不是可选装饰。** 必须来自 `work_models_views`；拿不到视图就不要查记录。（8 支写工具不收 `authGroupId`，权限由服务端按 token 判定。）
+4. **`authGroupId` 是只读查询的权限视图闸门，不是可选装饰。** 必须来自 `work_models_views`；拿不到视图就不要查记录。（10 支写工具不收 `authGroupId`，权限由服务端按 token 判定。）
 5. **字段表述用中文 `title`，调用入参用英文 code。** 面向用户输出「商品名称」「提交时间」这类中文名，请求里仍写 `formId`、`authGroupId`。
 6. **`formItems[].id` 才是字段数据键，`name` 是组件类型。** 详见 §B3.4，这是最容易读错数据的一处。
-7. **隐私最小必要。** `work_users_search` 返回 `phoneNumber`（原始手机号）与 `idNumber`（证件号）；`work_legal_entities_search` 返回统一社会信用代码；`work_models_imports_list` 的 `fileUrl` 与 `work_models_archives_search` 的 `fileUrl` 是可下载裸链。除非用户明确要，不主动整段外发。
+7. **隐私最小必要。** `work_users_search` 返回 `phoneNumber`（原始手机号）与 `idNumber`（证件号）；`work_legal_entities_search` 返回统一社会信用代码；`work_models_imports_list` 的 `fileUrl`、`work_models_archives_search` 的 `fileUrl`、`work_models_imports_download_template` / `work_models_imports_errors` 的 `downloadUrl`、`work_files_upload` 的 `url` 都是可下载裸链。除非用户明确要，不主动整段外发。
 8. **否定结论必须举证。** 「schema 声明」≠「运行时返回」；未实测的工具只能写「本次未验证」，不能写成「没有该字段」。
 9. **分页形态因工具而异。** 先判返回形态再解析，见 §B3.3；对非分页工具查 `data.records` 会误报「没有数据」。
 10. **错误码看文案，不只看码。** `[MCP-PARAM-001]` 是通用参数/请求码，至少包含「缺少必填字段」「未知工具」「未声明字段」「类型不符」等不同语义，判定前比对完整文案。
-11. **写后必须回读。** 删除 / 恢复 / 保存 / 改字段 / 发起流程 / 重算 / 重建，都不能只凭 `code:200` 或 `data:true` 宣称成功，须按下表回读确认：
+11. **写后必须回读。** 删除 / 恢复 / 保存 / 改字段 / 发起流程 / 重算 / 重建 / 导入 / 上传，都不能只凭 `code:200` 或 `data:true` 宣称成功，须按下表回读确认：
 
 | 写操作 | 回读方式 |
 | --- | --- |
@@ -40,6 +40,8 @@ version: 2026.11.27.1
 | 发起流程 | `work_models_records_search` 看新记录与 `statusText` / `nodeName` |
 | 条件计算重算 | `work_models_calctask_search` 看任务批次状态 |
 | 关联表单重建 | `work_models_records_data` 看 RelatedTable 字段是否刷新 |
+| Excel 导入 | `work_models_imports_result` 看到终态 `status`，有失败行再调 `work_models_imports_errors` |
+| 上传文件 | 用返回的 `url` 核对可访问；要挂到记录上还需 `records_data` 确认字段已写入 |
 
 ## 路径约定
 
@@ -54,7 +56,7 @@ version: 2026.11.27.1
 | --- | --- | --- |
 | 接入 / 安装 / 配 MCP / 换端点 / 更新凭据 | **A 接入** | §A |
 | 查应用、部门、人员、法人主体、模型、记录、导入、归档、变更历史 | **B 查询** | §B1–§B3 |
-| 删除 / 恢复 / 新增 / 修改记录 / 发起流程 / 重算 / 重建 | **B 写操作（需确认）** | §B2 五、六 + §B3.7 / §B3.8 |
+| 删除 / 恢复 / 新增 / 修改记录 / 发起流程 / 重算 / 重建 / 批量导入 / 上传文件 | **B 写操作（需确认）** | §B2 五、六、七 + §B3.7 / §B3.8 / §B3.9 |
 
 ## §A 模式：接入
 
@@ -97,6 +99,8 @@ version: 2026.11.27.1
 | 某条记录（或某字段）的变更历史 | ✅ | `work_models_records_changes_search`（必填 `formId` + `formDataId`） |
 | 回收站里有哪些已删记录 | ✅ | `work_models_recycle_bin_search`（必填 `formId` + `authGroupId`） |
 | Excel 导入任务清单 / 某次导入的结果 | ✅ | `work_models_imports_list` / `work_models_imports_result` |
+| 下载某模型的 Excel 导入模板 | ✅ | `work_models_imports_download_template`（必填 `formId`），返回临时下载信息，文件保留 1 天 |
+| 某次导入失败在哪几行、为什么失败 | ✅ | `work_models_imports_errors`（必填 `formId` + `importRecordId`），返回错误明细 Excel 的临时下载信息 |
 | 数据归档记录（谁在什么时候归档过什么） | ✅ | `work_models_archives_search`（必填 `formId`） |
 | 条件计算任务的执行状态 | ✅ | `work_models_calctask_search`（必填 `formId`） |
 | 关联表单组件的候选记录（选关联数据时下拉用什么） | ✅ | `work_models_components_related_records`（必填 `formId` + `fieldId`） |
@@ -106,9 +110,11 @@ version: 2026.11.27.1
 | 删除记录 / 恢复回收站记录 | ⚠️ 可写 | 见 §B3.7 |
 | 发起审批流程 | ⚠️ 可写 | `work_models_process_start`，见 §B3.8 |
 | 条件计算重算 / 关联表单批量重建 | ⚠️ 可写 | `work_models_calctask_recalculate` / `work_models_records_relatedfields_rebuild`，见 §B3.8 |
+| Excel 批量导入记录 | ⚠️ 可写 | `work_models_imports`（必填 `formId` + `file`；流程模型另需 `deptId`），见 §B3.9 |
+| 上传附件 / 图片到表单组件 | ⚠️ 可写 | `work_files_upload`（必填 `isImg` + `file`），见 §B3.9 |
 | 审批处理（同意 / 驳回 / 转交 / 撤销）、流程设计、模型建模 | ❌ | 无对应工具，只能如实说明不具备该能力 |
 
-### B2 工具速查（27 个）
+### B2 工具速查（31 个）
 
 参数名以代码标注，**调用时一律用英文字段名**；命名统一为 `work_<域>_<动作>`。
 
@@ -117,10 +123,11 @@ version: 2026.11.27.1
 | 一、组织与身份 | 5 | 无必填或简单条件 | 分组 / 列表 / 分页 / 裸数组 |
 | 二、模型元数据 | 5 | `appId` / `formId` | 仅 records / 裸数组 / 单对象 |
 | 三、记录读取 | 5 | `formId` + `authGroupId`（+ 记录 ID） | 分页对象 / 单对象 / 对象映射 |
-| 四、运行与归档查询 | 4 | `formId`（+ `importRecordId`） | 分页对象 / 单对象 |
+| 四、运行与归档查询 | 6 | `formId`（+ `importRecordId`） | 分页对象 / 单对象 |
 | 五、记录写入 | 6 | `formId` + 数据 | 布尔 / 字符串 ID |
 | 六、数据维护任务 | 2 | `formId` + 字段 / 记录 ID | 布尔 / 批次号字符串 |
-| **合计** | **27** | — | **19 只读 + 8 写** |
+| 七、文件与批量导入 | 2 | 模型 ID + 文件对象 | 字符串 ID / 单对象 |
+| **合计** | **31** | — | **21 只读 + 10 写** |
 
 #### 一、组织与身份（5）
 
@@ -156,12 +163,14 @@ version: 2026.11.27.1
 
 > `work_models_records_search` 返回的 `records[].id` 就是**主记录 ID**：它既是 `records_data` 的 `formRecordId`，也是 `changes_search` 的 `formDataId`。实测记录字段：`formDatas[]`、`id`、`createUserName`、`createTime`、`updateUserName`、`updateTime`、`statusText`、`nodeName`、`approveUsers`、`tenantId`、`defId`、`instanceId`、`version`、`createUser`、`createDepartment`、`isDeleted`、`endActId`、`bussinessStatus`、`nodeId`、`endTime`、`sort`、`sourceRecord`。
 
-#### 四、运行与归档查询（4）
+#### 四、运行与归档查询（6）
 
 | 工具 | 必要参数 | 说明 |
 | --- | --- | --- |
 | `work_models_imports_list` | `formId` | Excel 导入任务清单，按上传时间倒序。可选：`status`（`0` 处理中 / `1` 成功 / `2` 数据校验失败 / `3` 系统处理异常）、`fileName`（包含匹配）、`startDate`、`endDate`（`yyyy-MM-dd`）、`current`、`size`（1–100）。分页对象 `data.records[]` → `{importRecordId, formId, version, fileName, fileUrl, status, successCount, failCount, errorMsg, createUser, createTime, updateTime}` |
 | `work_models_imports_result` | `formId`、`importRecordId` | 某次导入的处理结果。`data` 单对象：`{status, imporecordId, successCount, failCount, errorMsg}`。⚠️ 字段名是服务端的 `imporecordId`（拼写如此）。⚠️ `status = 2` 时 `successCount` 只表示**校验通过行数，不代表已写入** |
+| `work_models_imports_download_template` | `formId` | 该模型的 Excel 导入模板临时文件信息，普通表单与流程模型都支持，需具备该模型的导入权限。`data` 单对象：`{fileName, fileType, fileSize, downloadUrl, retentionDays}`；实测 `fileName` 形如 `A商品-导入模板.xlsx`、`fileType` 不含点号、`fileSize` 是**字节数字符串**、`retentionDays = 1`。⚠️ `downloadUrl` 是裸链，按铁律 7 最小必要使用 |
+| `work_models_imports_errors` | `formId`、`importRecordId` | 某次导入**失败行及错误原因**的 Excel 明细，参数与 `imports_result` 一致。`data` 单对象结构同 `imports_download_template`（`fileName` 实测形如 `错误日志-<importRecordId>.xlsx`，`retentionDays = 1`）。⚠️ 只有存在失败行时才有意义；`status = 1`（全部成功）时通常无需调用 |
 | `work_models_archives_search` | `formId` | 数据归档记录，按归档时间倒序。可选：`createUserName`（姓名包含匹配）、`createUser`（归档人 ID）、`startDate`、`endDate`（`yyyy-MM-dd`）、`current`、`size`。分页对象 `data.records[]` → `{id, tenantId, formId, formName, type, archiveCondition, archiveField, attachId, fileUrl, createUser, createUserName, createTime}`；`type`：`1` Excel 文件。`archiveCondition` / `archiveField` 是 JSON 字符串。**普通表单与流程模型都支持** |
 | `work_models_calctask_search` | `formId` | 条件计算任务列表，按创建时间倒序。可选：`batchNo`（模糊）、`fieldName`（模糊）、`status`（`0` 待执行 / `1` 执行中 / `2` 成功 / `3` 失败，省略查全部）、`startDate`、`endDate`、`current`、`size`。分页对象 `data.records[]` → `{id, batchNo, formRecordId, formAbstracts[], fieldId, fieldName, oldValue, newValue, status, statusName, createUserName, startTime, endTime, errorMsg, createTime}` |
 
@@ -185,6 +194,15 @@ version: 2026.11.27.1
 | `work_models_calctask_recalculate` | `formId`、`fieldIds[]`、`formRecordIds[]` | 对指定记录的**条件计算组件**提交异步重算任务，`data` 返回任务批次号（字符串）。批量重算会覆盖这些字段的既有计算值，执行前须说明范围，执行后用 `work_models_calctask_search` 按 `batchNo` 回读 |
 | `work_models_records_relatedfields_rebuild` | `formId`、`fieldId` | 模型配置变更后，对存量记录的 **RelatedTable 组件**批量刷新展示数据。`formRecordIds` 省略 / null / 空数组 = **全量刷新**。`data` 返回布尔。全量场景属于高危批量写，必须显式确认 |
 
+#### 七、文件与批量导入（2，写操作）
+
+| 工具 | 必要参数 | 说明 |
+| --- | --- | --- |
+| `work_models_imports` | `formId`、`file` | 上传 Excel 并**异步批量导入**普通或流程模型记录，`data` 返回导入记录 ID（字符串）。流程模型必填 `deptId`（发起人部门，从 `work_users_departments_list` 取）。返回的 ID 接着交给 `work_models_imports_result` / `work_models_imports_errors` 跟进。**未实测** |
+| `work_files_upload` | `isImg`、`file` | 上传附件 / 图片到对象存储，供表单组件引用，`data` 返回 `{id, name, size, isImage, url}`。`isImg`：`true` 只接受图片（按**内容**识别，非图片直接拒绝）/ `false` 允许普通文件。⚠️ `size` 在 `outputSchema` 里的描述写成了「每页条数 / 分页数量」，是服务端从分页响应复制来的文案错误，语义应是文件体积。`url` 与 `id` 是文件访问标识，按铁律 7 最小必要使用。**未实测** |
+
+> 两个工具的 `file` 都是**文件对象**，不是 multipart 直传：`{fileName, contentType?, contentBase64}`。`fileName` ≤ 255 字符且不含目录；`contentType` 缺省 `application/octet-stream`；`contentBase64` 是**标准 Base64、不带 `data:` 前缀、不接受空文件**；**总内容 ≤ 5MB**（`contentBase64` 的 `maxLength` 是 6990508）。执行器负责把它转成 multipart 分段。
+
 ### B3 取数范围与调用硬约束
 
 #### 1. 标准取数链路
@@ -203,6 +221,19 @@ work_models_records_data(formId, authGroupId, formRecordId)
 ```
 
 查字段结构在中间插入：普通表单 `work_models_form_info`，流程模型 `work_models_flow_from_info`，组件清单 `work_models_components`。查变更历史接在记录之后：`work_models_records_changes_search(formId, formDataId = 记录 id)`。
+
+Excel 导入链路（下载模板 → 提交 → 跟进结果/错误）：
+
+```text
+work_models_imports_download_template(formId)
+  → 取 downloadUrl 拿模板（保留 1 天）
+work_models_imports(formId, file[, deptId])
+  → 取导入记录 ID
+work_models_imports_result(formId, importRecordId)
+  → 取 status / successCount / failCount
+work_models_imports_errors(formId, importRecordId)
+  → 有失败行时取错误明细 Excel 的 downloadUrl
+```
 
 写操作链路（全部需要用户确认）：
 
@@ -229,13 +260,13 @@ work_models_records_data(formId, authGroupId, formRecordId)
 | --- | --- | --- |
 | 分页对象 | `data.records` + `data.total` | `work_legal_entities_search`、`work_users_search`、`work_models_records_search`、`work_models_components_related_records`、`work_models_recycle_bin_search`、`work_models_imports_list`、`work_models_archives_search`、`work_models_calctask_search` |
 | 裸数组 | `data` 本身就是数组 | `work_models_views`、`work_users_departments_list` |
-| 单对象 | `data` 是对象 | `work_models_form_info`、`work_models_flow_from_info`、`work_models_components`、`work_models_records_data`、`work_models_imports_result` |
+| 单对象 | `data` 是对象 | `work_models_form_info`、`work_models_flow_from_info`、`work_models_components`、`work_models_records_data`、`work_models_imports_result`、`work_models_imports_download_template`、`work_models_imports_errors`、`work_files_upload` |
 | 对象映射 | `data` 是 `"时间--人员ID"` → 数组 | `work_models_records_changes_search` |
 | 分组对象 | `data.groups[]` | `work_apps_list` |
 | 列表对象 | `data.items[]` | `work_departments_search` |
 | 仅 records | `data.records`，**无 total / 无分页** | `work_models_list` |
 | 布尔 | `data: true/false` | `records_delete`、`records_batch_delete`、`records_fielddata_update`、`records_restore`、`records_relatedfields_rebuild` |
-| 字符串 | `data` 是字符串 | `records_save`（记录 ID）、`calctask_recalculate`（批次号）、`process_start`（未实测） |
+| 字符串 | `data` 是字符串 | `records_save`（记录 ID）、`calctask_recalculate`（批次号）、`imports`（导入记录 ID）、`process_start`（未实测） |
 
 分页工具的 `size` 上限：`work_legal_entities_search` / `work_users_search` 为 **500**；`work_models_imports_list` 为 **100**；其余记录类查询 schema 未声明上限，按服务端返回为准（实测默认 20）。`current` 从 **1** 开始。
 
@@ -289,7 +320,17 @@ work_models_records_data(formId, authGroupId, formRecordId)
 6. **关联表单重建**：`formRecordIds` 留空即全量，必须由用户显式确认「全量刷新」；只刷新指定记录时逐条列出。
 7. **每次写完都必须回读**（铁律 11），不得以 `data: true` 作为成功结论。
 
-#### 9. 错误与限流
+#### 9. 导入与文件上传执行纪律（`work_models_imports` / `work_files_upload`）
+
+1. **先确认再写**：模型 `formName`、`formId`、文件名、行数、将写入的字段范围，缺一不可。流程模型导入还要确认发起人部门 `deptId`。
+2. **导入前先拿模板对列**：用 `work_models_imports_download_template` 取该模型模板，确保列名与 `formItems[].title` 一致；**不要自造表头**。模板文件只保留 1 天，过期重新取。
+3. **导入是异步的**：`work_models_imports` 返回导入记录 ID ≠ 导入完成。必须用 `work_models_imports_result` 轮询到 `status` 非 `0`（`1` 成功 / `2` 数据校验失败 / `3` 系统处理异常）。`status = 2` 时再调 `work_models_imports_errors` 取失败行明细，把错误原因原样反馈。
+4. **不重复提交**：同一文件在同一模型上重复导入会重复建记录。用户重复要求时先说明这一点，并先用 `imports_list`（按 `fileName` 过滤）确认是否已有同名任务。
+5. **上传文件只做引用**：`work_files_upload` 只返回 `{id, name, size, isImage, url}`，不等于已挂到记录上；要挂到表单字段，仍需 `work_models_records_save` 按该组件的格式把返回值写进 `formData`（见 §B3.4 的 `valueType`）。两者是两次写，各自的回读都要做。
+6. **体积与内容**：单文件 ≤ 5MB，超限先提示用户拆分或压缩，不要反复重试。`isImg: true` 时服务端按内容识别，扩展名对不上会被拒。
+7. **回读**：导入完成后用 `work_models_records_search`（或按记录 ID 调 `records_data`）确认目标记录数/字段值；上传用返回的 `url` 核对可访问性。**不得只凭 `code: 200` 宣称导入成功。**
+
+#### 10. 错误与限流
 
 - 成功包络：`{ code: 200, success: true, msg: "操作成功", data: ... }`，`structuredContent` 与 text 内容一致。
 - 失败以 MCP `isError: true` + 纯文本错误返回，不是 JSON 包络。实测：
@@ -391,11 +432,61 @@ work_models_records_data(formId, authGroupId, formRecordId)
 
 4. 重新 `work_models_records_search` 回读，确认记录已消失（必要时 `work_models_recycle_bin_search` 确认已进回收站）。
 
+#### 示例 8：Excel 批量导入（写操作，须先确认）
+
+1. `work_models_list` / `work_models_form_info` 确认模型与字段：
+
+   ```json
+   { "formId": "…" }
+   ```
+
+2. `work_models_imports_download_template` 取模板，核对列名与 `formItems[].title` 一致：
+
+   ```json
+   { "formId": "…" }
+   ```
+
+   → `data.downloadUrl` 下载模板（保留 1 天）。
+
+3. **向用户确认**「模型 + 文件名 + 行数 + 字段范围」（流程模型另确认发起部门 `deptId`）。
+
+4. `work_models_imports`（`file.contentBase64` 为标准 Base64，≤ 5MB）：
+
+   ```json
+   { "formId": "…", "file": { "fileName": "导入.xlsx", "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "contentBase64": "…" } }
+   ```
+
+   → `data` 是导入记录 ID。
+
+5. `work_models_imports_result` 轮询到终态：
+
+   ```json
+   { "formId": "…", "importRecordId": "…" }
+   ```
+
+   `status = 2` 时再调 `work_models_imports_errors` 取失败行明细，把 `errorMsg` 与错误文件地址原样给出。
+
+6. 用 `work_models_records_search` 确认目标记录数变化，再向用户报「成功 N 行 / 失败 M 行」。
+
+#### 示例 9：上传附件并挂到记录（写操作，须先确认）
+
+1. **向用户确认**文件、目标模型、目标记录与字段。
+2. `work_files_upload`：
+
+   ```json
+   { "isImg": false, "file": { "fileName": "合同.pdf", "contentType": "application/pdf", "contentBase64": "…" } }
+   ```
+
+   → `data` 为 `{id, name, size, isImage, url}`。
+3. `work_models_records_save` 按该附件组件的 `valueType` 格式把返回值写进 `formData`。
+4. `work_models_records_data` 回读，确认字段已挂上且可访问。
+
 ## 输出要求
 
 - **不发明数据。** 取不到就说明卡在哪一步（缺 ID、无权限视图、接口未授权、无对应工具）。
 - 字段名用中文 `title`；记录 ID、模型 ID 等标识可以原样给出，便于用户复核。
 - 列表型结论写清返回形态与数量口径：分页工具用 `total`，`work_models_list` / `work_departments_search` / `work_apps_list` / `work_users_departments_list` 用数组长度。
-- 涉及人员手机号、证件号、法人纳税号、导入/归档 `fileUrl` 时按最小必要输出，不整段搬运。
+- 涉及人员手机号、证件号、法人纳税号、导入/归档 `fileUrl`、模板与错误明细 `downloadUrl`、上传返回的 `url` 时按最小必要输出，不整段搬运。
 - 写操作必须单独交代：改了什么（模型 / 字段 / 记录 ID / 条数）、回读结果是否与预期一致；未回读不得写成「已成功」。
-- 未实测的能力（8 支写工具、`work_users_search`、`work_models_components_related_records`）首次使用前先声明「未验证」，并按最小样本执行。
+- 导入类结论分开写「提交成功」与「导入完成」：前者只说拿到了导入记录 ID，后者必须给 `status`、成功/失败行数和错误明细出处。
+- 未实测的能力（10 支写工具、`work_users_search`、`work_models_components_related_records`）首次使用前先声明「未验证」，并按最小样本执行。
