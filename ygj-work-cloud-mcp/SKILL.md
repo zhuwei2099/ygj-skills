@@ -26,7 +26,7 @@ version: 2026.11.27.2
 4. **`authGroupId` 是只读查询的权限视图闸门，不是可选装饰。** 必须来自 `work_models_views`；拿不到视图就不要查记录。（10 支写工具不收 `authGroupId`，权限由服务端按 token 判定。）
 5. **字段表述用中文 `title`，调用入参用英文 code。** 面向用户输出「商品名称」「提交时间」这类中文名，请求里仍写 `formId`、`authGroupId`。
 6. **`formItems[].id` 才是字段数据键，`name` 是组件类型。** 详见 §B3.4，这是最容易读错数据的一处。
-7. **隐私最小必要。** `work_users_search` 返回 `phoneNumber`（原始手机号）与 `idNumber`（证件号）；`work_legal_entities_search` 返回统一社会信用代码；`work_models_imports_list` 的 `fileUrl`、`work_models_archives_search` 的 `fileUrl`、`work_models_imports_download_template` / `work_models_imports_errors` 的 `downloadUrl`、`work_files_upload` 的 `url` 都是可下载裸链。除非用户明确要，不主动整段外发。
+7. **隐私最小必要。** `work_users_search` 返回 `phoneNumber`（原始手机号）与 `idNumber`（证件号）；`work_models_records_data` 的 `UserPicker` 元素也可能带原始 `phoneNumber` / `idNumber`，而 `PhoneNumber` / `IdNumber` 组件本身返回**脱敏值**；`work_legal_entities_search` 返回统一社会信用代码；`work_models_imports_list` 的 `fileUrl`、`work_models_archives_search` 的 `fileUrl`、`work_models_imports_download_template` / `work_models_imports_errors` 的 `downloadUrl`、`work_files_upload` 的 `url` 都是可下载裸链。除非用户明确要，不主动整段外发。
 8. **否定结论必须举证。** 「schema 声明」≠「运行时返回」；未实测的工具只能写「本次未验证」，不能写成「没有该字段」。
 9. **分页形态因工具而异。** 先判返回形态再解析，见 §B3.3；对非分页工具查 `data.records` 会误报「没有数据」。
 10. **错误码看文案，不只看码。** `[MCP-PARAM-001]` 是通用参数/请求码，至少包含「缺少必填字段」「未知工具」「未声明字段」「类型不符」等不同语义，判定前比对完整文案。
@@ -49,6 +49,13 @@ version: 2026.11.27.2
 
 - `mcp.json`：MCP 接入参数（端点、传输、OAuth 配置），首次加载与重连时读取。
 - `SKILL.md`：使用说明与工具契约正文。
+- `references/`：按需读取的细分规范。
+
+### 什么时候去读 references/
+
+| 场景 | 读什么 |
+| --- | --- |
+| 新增 / 修改普通表单记录，要组装 `formData`、判断某个组件的值该是什么形状（日期格式、数组还是 JSON 字符串、哪些值会被忽略） | [references/ygj-work-cloud-component-specification.md](references/ygj-work-cloud-component-specification.md)（逐组件提交格式、完整示例、服务端业务规则、写入检查清单） |
 
 ## 第一步：模式路由
 
@@ -275,9 +282,12 @@ work_models_imports_errors(formId, importRecordId)
 - `formItems[].id`（如 `field7902010762500`）**才是** `formData` 对象里的键。
 - `formItems[].name` 是**组件类型**（如 `TextInput`、`DateTime`、`AmountInput`），**不是**数据键，也不是字段中文名。
 - 字段中文名看 `formItems[].title`；可读性/编辑性看 `perm`（`E`/`R`/`H`）。
-- 记录列表 `records[].formDatas[]` 每项：`{id（字段ID）, name（组件类型）, title（中文字段名）, valueType, fieldValue, format, max, relatedFormName}`。**展示用 `title`，与字段定义对齐用 `id`。**
-- `work_models_records_data.data.formData` 是**对象**：`{ "<字段id>": <值> }`，值类型随 `valueType` 变化（String / Number / Date / User / Dept / Array / Object）。
+- 记录列表 `records[].formDatas[]` 每项：`{id（字段ID）, name（组件类型）, title（中文字段名）, valueType, fieldValue, format, max, relatedFormName}`。**展示用 `title`，与字段定义对齐用 `id`。** ⚠️ 它是**展示形态**：数值被字符串化，`TableList` 返回嵌套元数据数组、`RelatedTable` 返回对象，**不能整段回写保存**。
+- `work_models_records_data.data.formData` 是**对象**：`{ "<字段id>": <值> }`。实测**标量值一律是字符串**（`Number` 组件返回 `"0.00"`、`Date` 组件返回 `"2026-06-09 00:00"`），只有多值 / 结构化组件返回数组或对象；`valueType` 只表示语义类型，**不代表 JSON 运行时类型**。回写前需按组件格式转换（`Number` 组件转数字、`RelatedTable` 转字符串）。
+- 查询只返回**有值**的字段，空字段不出现（不是 `null`）；不能据此判断「字段被清空」。
+- `PhoneNumber` / `IdNumber` 在查询结果中是**脱敏值**（如 `"131****1206"`），**不要整包回写**，否则会把脱敏值固化进记录。
 - `valueType` 可能缺失（实测 `LegalPicker` 组件就没有 `valueType`），不要假定每个组件都有。
+- 查询与保存的完整逐组件对照见 [references/ygj-work-cloud-component-specification.md](references/ygj-work-cloud-component-specification.md)「通用：保存与查询的差异」及各自的组件章节（每个组件均含「提交报文」与「查询结果报文」）。
 - `work_models_records_changes_search` 返回的 `oldValue` / `newValue` 是**字符串化的存储值**（实测形如 `"0.00"` → `"444.00"`），展示时按对应字段的 `valueType` 还原，不要直接当数值运算。
 
 #### 5. 字段筛选 `fieldProps`
@@ -313,7 +323,7 @@ work_models_imports_errors(formId, importRecordId)
 #### 8. 写入执行纪律（保存 / 改字段 / 发起流程 / 重算 / 重建）
 
 1. **先确认再写**：模型 `formName`、`formId`、字段中文 `title` 与 `fieldId`、目标记录 `id`、影响条数，缺一不可。
-2. **保存记录**：先 `work_models_form_info` 取 `formItems[]`，按 `id` 组 `formData`，只提交明确要改的字段；修改时必须带上真实 `formDataId`（来自 `records_search` 的 `id`），**不要用空值试探**。仅普通表单，流程模型要发起请走 `process_start`。
+2. **保存记录**：先 `work_models_form_info` 取 `formItems[]`，按 `id` 组 `formData`，只提交明确要改的字段；修改时必须带上真实 `formDataId`（来自 `records_search` 的 `id`），**不要用空值试探**。仅普通表单，流程模型要发起请走 `process_start`。**逐组件的值格式（日期按 `props.format`、单选也传数组、`RelatedTable` 传 JSON 字符串、计算组件提交值被忽略、`SignPanel` 不可写）见 [references/ygj-work-cloud-component-specification.md](references/ygj-work-cloud-component-specification.md)。**
 3. **批量改字段**：明确 `type`（`0` 清空 / `1` 写固定值）与 `fieldValue`；`type = 0` 是清空整列，属于高危操作。单次 ≤ 1000 条，超出拆批并逐批回读。
 4. **发起流程**：先用 `work_models_flow_from_info` 确认必填字段与流程节点，`deptId` 从 `work_users_departments_list` 取本人所属部门；节点自选人员按 `processUsers[nodeId] = [{id, type}]` 传。发起后立刻回读 `statusText` / `nodeName`，把「已提交、当前停在哪个节点」讲清楚。审批处理（同意/驳回）不具备能力。
 5. **条件计算重算**：说明将重算哪些字段、哪些记录；`fieldIds` 只能是条件计算组件，`formRecordIds` 必须具体。提交后用返回的批次号 `batchNo` 调 `work_models_calctask_search` 跟进，状态 `3` 时把 `errorMsg` 原样反馈。
