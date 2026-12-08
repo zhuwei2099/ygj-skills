@@ -1,24 +1,24 @@
 ---
 name: ygj-dental-business-mcp
-description: 通过 ygj-dental-business-mcp 接口查询蓝莓象（HIS 系统）数据，覆盖患者、预约、咨询、影像、病历、收费、收费项目、收费组合（套餐/组合明细/价目表/技耗分类/组合标价）、卡券、会员与积分、随访、回访、复诊、体检登记、门店与工作门店、员工与分部/大区、企业微信客户与群（新增好友/好友标签 `records[].tags`/按标签筛选好友）、小程序 SCRM、业务字典、患者标签定义等模块，以及营业额、交易实收、成交人数等经营指标的取数口径；另含 5 支写工具（患者标签增删 / 企微好友标签增删 / 线下咨询新增 / 咨询删除 / 患者积分调整），其余接口只读。当用户提到蓝莓象、HIS、查询患者、预约、咨询、影像、病历、收费、收费项目、收费组合、套餐、组合明细、价目表、导出组合、卡券、优惠券、核销、会员、积分、随访、回访、复诊、体检登记、门店、工作门店、员工、分部、大区、企业微信客户与群、企微新增好友、好友标签、按标签筛选好友、小程序账号、企业微信聊天信息、患者标签定义、给患者打标签、给企微好友打标签、新增标签、删除标签、标签维护、技加工单、技工所订单、供应链出库单、预约项目类型、线下咨询新增 / 删除、患者积分调整等操作时使用本技能。
-version: 2026.11.27.1
+description: 通过 ygj-dental-business-mcp 接口查询蓝莓象（HIS 系统）数据，覆盖患者、预约、咨询、影像、病历、收费、收费项目、收费组合（套餐/组合明细/价目表/技耗分类/组合标价）、卡券、会员与积分、随访、回访、复诊、体检登记、门店与工作门店、员工与分部/大区、企业微信客户与群（新增好友/好友标签 `records[].tags`/按标签筛选好友）、小程序 SCRM、业务字典、患者标签定义、技加工单、供应链出入库与供应商等模块，以及营业额、交易实收、成交人数等经营指标的取数口径；另含 6 支写工具（患者标签增删 / 企微好友标签增删 / 线下咨询新增、修改、删除 / 患者积分调整），其余接口只读。当用户提到蓝莓象、HIS、查询患者、预约、咨询、影像、病历、收费、收费项目、收费组合、套餐、组合明细、价目表、导出组合、卡券、优惠券、核销、会员、积分、随访、回访、复诊、体检登记、门店、工作门店、员工、分部、大区、企业微信客户与群、企微新增好友、好友标签、按标签筛选好友、小程序账号、企业微信聊天信息、患者标签定义、给患者打标签、给企微好友打标签、新增标签、删除标签、标签维护、技加工单、技工所订单、供应链入库单、出库单、供应商、预约项目类型、线下咨询新增 / 修改 / 删除、患者积分调整等操作时使用本技能。
+version: 2026.12.08.1
 ---
 
 # ygj-dental-business-mcp 接口
 
 通过 `ygj-dental-business-mcp` 这个口腔业务 MCP，从「接通」用到「取到数据」。
 
-**环境：生产** `https://api-chishu.lifesega.com/v1/mcp`｜**收录 58 个工具**（服务端 `tools/list` 2026-11-27 实测返回 **59 个名称** = **58 收录** + 旧名 `appoints_list` 1）｜其中 **53 个只读明细 / 列表查询**、**5 个写工具**（标签 2 + 咨询 2 + 积分 1），**没有任何聚合、报表工具** —— 统计口径一律靠明细求和。
+**环境：生产** `https://api-chishu.lifesega.com/v1/mcp`｜**收录 62 个工具**（服务端 `tools/list` 2026-12-08 09:45 实测返回 **63 个名称** = **62 收录** + 旧名 `appoints_list` 1）｜其中 **56 个只读明细 / 列表查询**、**6 个写工具**（标签 2 + 咨询 3 + 积分 1），**没有任何聚合、报表工具** —— 统计口径一律靠明细求和。
 
-> 工具清单基线：**2026-11-27** 实测 `tools/list`（服务端 **59** 个名称 = 58 收录 + 1 旧名）。较 2026-11-19 版新增 **7 个工具**：4 个只读（`appoints_item_type_list`、`dentallabs_order_list`、`supplychains_stock_out_order_list`、`supplychains_stock_out_order_details`）+ 3 个写（`patients_consult_delete_by_id`、`patients_consult_submit_offline`、`patients_submit_points`），已并入 §B2 一 / 五 / 八。2026-11-19 的 4 支驳回列表接口并入 §B2 一 / 二；2026-11-13 的 2 支标签写工具见 §B2 七 与 [references/label-write.md](references/label-write.md)；卡券 / 会员 / 积分 / SCRM 四域见 [references/coupon-member-point.md](references/coupon-member-point.md)。
+> 工具清单基线：**2026-12-08** 实测 `tools/list`（服务端 **63** 个名称 = 62 收录 + 1 旧名）。较 2026-11-27 新增 **4 个工具**：只读 3 个（`supplychains_stock_in_order_list`、`supplychains_stock_in_order_details`、`supplychains_supplier_list`）+ 写 1 个（`patients_consult_update_offline`），已并入 §B2 一 / 八。2026-11-27 的 7 个增量工具、2026-11-19 的 4 支驳回列表接口仍保留在目录中；卡券 / 会员 / 积分 / SCRM 四域见 [references/coupon-member-point.md](references/coupon-member-point.md)。
 >
-> ⚠️ **「全部只读」已作废**（2026-11-13 起）：2026-11-27 写工具增至 **5 支**（标签 2 支 + 咨询 2 支 + 积分 1 支），写操作调用前必读铁律 14。标签写路径**只核对了 `tools/list` schema，未实际执行**（避免污染生产数据）；3 支咨询 / 积分写工具同样**未实际调用**，首次使用先做最小样本。
+> ⚠️ **「全部只读」已作废**（2026-11-13 起）：2026-12-08 写工具增至 **6 支**（标签 2 支 + 咨询 3 支 + 积分 1 支），写操作调用前必读铁律 14。2026-12-08 新增的 `patients_consult_update_offline` 与 3 个供应链接口**只核对 schema / 做空参授权探测，未实际执行**；当前测试账号对 4 个新增工具均返回 `[MCP-AUTH-002]`，首次使用先申请授权并做最小样本。
 >
-> 🚫 **已剔除旧名 `appoints_list`**：服务端 `tools/list` 仍会返回它（与 `clinics_list_appoints` schema 逐字一致），但它是**已废除的旧名**，本技能**不收录、不使用**；门店预约一律用 `clinics_list_appoints`。计数 59 = 58 收录 + 1 旧名。
+> 🚫 **已剔除旧名 `appoints_list`**：服务端 `tools/list` 仍会返回它（与 `clinics_list_appoints` schema 逐字一致），但它是**已废除的旧名**，本技能**不收录、不使用**；门店预约一律用 `clinics_list_appoints`。计数 63 = 62 收录 + 1 旧名。
 >
 > 🔖 **本技能只描述白名单内的接口。** 本技能面向集团全员，是**接口目录**：收录范围以本技能白名单为准。⚠️ 2026-11-19 实测**服务端 `tools/list` 不返回标签字段**（`initialize` 无 `instructions`；每个工具只有 `name` / `title` / `description` / `inputSchema` / `outputSchema`，token 只有 `scope=mcp.invoke`）⇒ 标签**无法机器读取**，收录与否只认本技能白名单。白名单内的工具按**当前员工账号的授权**调用；返回 `[MCP-AUTH-002]` 表示该账号未开通，按铁律 6 找服务端申请（**不同员工授权不同，不代表工具不可用**）。`tools/list` 里不在白名单内的名称，不读取、不使用。
 >
-> 🔌 **首次加载**：先读同目录 [mcp.json](mcp.json) 建立连接，再进入 §A / §B。连接参数只认这个文件。
+> 🔌 **首次加载**：先读同目录 [mcp.json](mcp.json) 建立连接，再进入 §A / §B。连接参数只认这个文件；在当前仓库的 Codex 中，项目级 `.codex/config.toml` 已使用 Streamable HTTP + 动态请求头助手读取本机短期 Token。
 
 ## 全局铁律
 
@@ -41,7 +41,7 @@ version: 2026.11.27.1
 12. **否定结论必须举证。** 「schema 声明」≠「运行时返回」；服务端**按行省略取值为 `null` 的键** ⇒ **「键缺席」≠「字段不存在」**。判存在走三步法（看声明 → 看运行时 → 找对照样本）；拿不出「该有值的场景下也没有」的证据，只能写「本次样本未出现，未验证」。
 13. **官方文档给的是「口径」不是「事实」。** 凡可实测的断言，落进技能前必须复测；文档与实测冲突时**保留两者并标注以实测为准**。
     → 11–13 的案例、三步法细节与判定三分见 [references/verification-discipline.md](references/verification-discipline.md)。
-14. **写工具共 5 支，默认不执行。** 标签 2 支：`patients_incremental_submit_labels` / `wecom_externalcontact_mark_tag`；咨询与积分 3 支：`patients_consult_delete_by_id` / `patients_consult_submit_offline` / `patients_submit_points`。① **必须用户明确要求才调用** —— 问「能不能打标签 / 删咨询 / 调积分」只答能力、不动数据；② 写前把**目标对象 + 具体变更**（标签增删集合、咨询患者与内容、积分增减数值）列给用户确认；③ 标签工具 `addLabelIds` / `deleteLabelIds` **至少一侧非空**，空数组 = 该侧无操作、**不是「清空全部标签」**；④ **禁止批量遍历写**，一次一对象；⑤ `wecom_externalcontact_mark_tag` 在好友**已关联患者**时会**同步改患者标签**（跨对象副作用），写前必须告知；⑥ `patients_consult_delete_by_id` **删除后不可恢复**；⑦ 写后**回读复核**（标签回读 `patients_list_labels` / `wecom_list_friends`；咨询回读 `patients_list_consults`；积分回读 `patients_point_account`），不得只凭返回码宣称成功。详见 [references/label-write.md](references/label-write.md)。
+14. **写工具共 6 支，默认不执行。** 标签 2 支：`patients_incremental_submit_labels` / `wecom_externalcontact_mark_tag`；咨询 3 支：`patients_consult_submit_offline` / `patients_consult_update_offline` / `patients_consult_delete_by_id`；积分 1 支：`patients_submit_points`。① **必须用户明确要求才调用** —— 问「能不能打标签 / 改咨询 / 删咨询 / 调积分」只答能力、不动数据；② 写前把**目标对象 + 具体变更**（标签增删集合、咨询患者与原 / 新内容、积分增减数值）列给用户确认；③ 标签工具 `addLabelIds` / `deleteLabelIds` **至少一侧非空**，空数组 = 该侧无操作、**不是「清空全部标签」**；④ **禁止批量遍历写**，一次一对象；⑤ `wecom_externalcontact_mark_tag` 在好友**已关联患者**时会**同步改患者标签**（跨对象副作用），写前必须告知；⑥ `patients_consult_delete_by_id` **删除后不可恢复**；⑦ 写后**回读复核**（标签回读 `patients_list_labels` / `wecom_list_friends`；咨询新增 / 修改 / 删除回读 `patients_list_consults`；积分回读 `patients_point_account`），不得只凭返回码宣称成功。详见 [references/label-write.md](references/label-write.md)。
 15. **只描述白名单内的接口，授权按员工账号处理。** 标签在服务端不可读（见页首 🔖）；收录范围只认**本技能白名单**。`tools/list` 返回、但不在白名单内的名称一律**不读取、不使用**；白名单内的工具若当前账号返回 `[MCP-AUTH-002]`，按铁律 6 找服务端开授权（**不同员工授权不同，不代表工具不可用**，**不得答复「功能没有」**）。核验记录见 [references/changelog.md](references/changelog.md)。
 
 ## 路径约定（读任何命令前先看这段）
@@ -102,7 +102,7 @@ version: 2026.11.27.1
 | 鉴权 | OAuth2 `client_credentials`（`client_secret_basic`） |
 | Token 端点 | `https://api-chishu.lifesega.com/oauth2/token` |
 | Scope / Resource | `mcp.invoke` / `https://api-chishu.lifesega.com/v1/mcp` |
-| Token 用法 | `Bearer`；过期前或收到 HTTP 401 重新获取一次 |
+| Token 用法 | `Bearer`；过期前或收到 HTTP 401/403 后重新获取一次 |
 
 用户没有配置 MCP 时，按 [mcp.json](mcp.json) 的内容初始化客户端配置。
 
@@ -113,7 +113,7 @@ APP_KEY=mcp_ak_********************-8hwO_FFN
 APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 ```
 
-本机无凭据文件时索取。MCP 客户端侧落在 `~/.config/ygj-dental-business-mcp-credentials.json`；**内置脚本 `export_clinic_charge_combs.py` 另读 `~/.workbuddy/ygj-mcp-prod-credentials.json`**。两者都**不进配置文件、不回显**
+本机无凭据文件时索取。当前仓库 Codex 的 Token 助手默认读取 `~/.workbuddy/ygj-mcp-prod-credentials.json`，也可用 `YGJ_MCP_CREDENTIALS_FILE` 指定其他本机文件；部分客户端使用 `~/.config/ygj-dental-business-mcp-credentials.json`。凭据都**不进项目配置文件、不回显、不写入日志或交付物**。
 
 ### A2 写配置
 
@@ -122,6 +122,7 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 | WorkBuddy | 改 `~/.workbuddy/mcp.json` 的 `mcpServers` |
 | Hermes | **优先用 CLI**：`hermes mcp add <name> --url "<endpoint>" --auth header`。手改 YAML 极易缩进出错 |
 | OpenClaw | 改 `~/.openclaw/openclaw.json` 的 `nodeHost.mcp.servers`（JSON5，注意尾逗号合法性） |
+| Codex（当前仓库） | `.codex/config.toml` 使用 `url` + `http_headers_helper = 'node "E:/work-ygjcode/scripts/ygj-dental-mcp-auth.mjs"'`；助手从本机凭据换取短期 Bearer Token |
 | 其他 | 读取 Agent 的配置指南，根据指南配置 MCP |
 
 **一次只接一个 Agent。** 用户要接哪个就接哪个，不要批量写入。
@@ -133,7 +134,7 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 
 ### B1 先判能力边界
 
-**MCP 工具以明细查询为主**（49 只读 + 2 支标签写工具），查询分两条主路径：**患者维度**（`patientId` 入口）与**门店维度**（`clinicId` 入口）；患者检索入口有两条：**`patients_list`**（按时段 / 条件列患者）与 **`patients_quick_search`**（按姓名 / 手机号 / 病历号快速搜）。
+**MCP 工具以明细查询为主**（56 只读 + 6 写），查询分两条主路径：**患者维度**（`patientId` 入口）与**门店维度**（`clinicId` 入口）；患者检索入口有两条：**`patients_list`**（按时段 / 条件列患者）与 **`patients_quick_search`**（按姓名 / 手机号 / 病历号快速搜）。
 
 | 用户问的是 | 能否回答 | 怎么做 |
 | --- | --- | --- |
@@ -145,41 +146,41 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 | 某患者 / 某门店的**病历驳回、影像驳回**记录 | ✅ | `patients_list_emr_rejects` / `patients_list_image_rejects`（必填 `patientId`）、`clinics_list_emr_rejects` / `clinics_list_image_rejects`（必填 `clinicId`）；2026-11-19 授权后已实测 |
 | 患者标签体系（门店可用的标签定义） | ✅ | `basedatas_list_label_definitions`（必填 `clinicId`） |
 | 某患者已打上的标签 | ✅ | `patients_list_labels`（必填 `patientId`）；与标签定义不是一回事 |
-| 给患者 / 企微好友**新增或删除标签** | ⚠️ **可写** | 全库仅 2 支写工具：`patients_incremental_submit_labels`（`patientId`）、`wecom_externalcontact_mark_tag`（`wecomExternalUserId`）。**须用户显式要求**，走铁律 14 与 §B2 七 |
+| 给患者 / 企微好友**新增或删除标签** | ⚠️ **可写** | 标签写工具 2 支：`patients_incremental_submit_labels`（`patientId`）、`wecom_externalcontact_mark_tag`（`wecomExternalUserId`）。**须用户显式要求**，走铁律 14 与 §B2 七 |
 | 业务字典 / 编码 | ✅ | 字典域 6 个（见 §B2 五） |
 | 某门店某时段的**卡券发放 / 核销 / 操作流水** | ✅ | 发放 `clinics_list_coupon_sale_records`、核销 `clinics_list_coupon_consume_records`、操作记录 `clinics_list_coupon_records`；均必填门店 + 日期区间（≤3 个月） |
 | 某门店的**会员开卡 / 续费 / 到期**清单 | ✅ | `clinics_list_members`（必填 `clinicId` + `dateType` + 日期区间） |
 | 某患者的**会员卡、持券、积分余额与流水** | ✅ | `patients_list_memberships` / `patients_list_coupons` / `patients_point_account` + `patients_list_point_logs`，均必填 `patientId` |
 | 某患者的**小程序（SCRM）账号** | ✅ | `scrm_get_user`（必填 `scrmUserId`，取自患者档案；空串表示未注册） |
 | 某门店某日 / 某时段的**营业额 / 交易实收 / 净实收** | ✅ | **收入相关场景一律用交易接口**：门店维度 `clinics_list_bill_docs`（按**交易时间** `optDateTime`），患者维度 `patients_list_bill_docs`。**净实收** = `sum(payAmount)`（退费已以**负数行**计入，不必再扣）；**营业额** = `sum(payments[].payAmount, payType ∈ {0,3})`；**交易实收** = `payType ∈ {0,1,3}`。三口径不得混用，见 [revenue-and-deal-count.md](references/revenue-and-deal-count.md) §一 |
-| 某门店的**技加工单 / 供应链出库单**，或有哪些**预约项目类型** | ✅ | `dentallabs_order_list` / `supplychains_stock_out_order_list` / `supplychains_stock_out_order_details`（§B2 八）、`appoints_item_type_list`（§B2 五）。日期跨度最大 1 年 |
-| 给患者**新增 / 删除线下咨询**、**调整积分** | ⚠️ **可写** | `patients_consult_submit_offline` / `patients_consult_delete_by_id` / `patients_submit_points`（§B2 一）。**须用户显式要求**，走铁律 14 |
-| 直接给出「上月营业额 / 新患者数 / 复诊率」等聚合报表 | ❌ | **没有聚合、报表工具**；只能在明细上自行求和。写能力覆盖标签、咨询与积分（5 支），见铁律 14。口径见 §B3 与 references |
+| 某门店的**技加工单 / 供应链入库单 / 出库单 / 供应商**，或有哪些**预约项目类型** | ✅ | 入库 `supplychains_stock_in_order_list` / `supplychains_stock_in_order_details`、供应商 `supplychains_supplier_list`；出库 `supplychains_stock_out_order_list` / `supplychains_stock_out_order_details`；技加工 `dentallabs_order_list`（§B2 八）；`appoints_item_type_list`（§B2 五）。入库 / 出库 / 技加工日期跨度最大 1 年 |
+| 给患者**新增 / 修改 / 删除线下咨询**、**调整积分** | ⚠️ **可写** | `patients_consult_submit_offline` / `patients_consult_update_offline` / `patients_consult_delete_by_id` / `patients_submit_points`（§B2 一）。**须用户显式要求**，走铁律 14 |
+| 直接给出「上月营业额 / 新患者数 / 复诊率」等聚合报表 | ❌ | **没有聚合、报表工具**；只能在明细上自行求和。写能力覆盖标签、咨询与积分（6 支），见铁律 14。口径见 §B3 与 references |
 
-### B2 工具速查（按模块 · 58 个）
+### B2 工具速查（按模块 · 62 个）
 
 参数名以代码标注，**调用时一律用英文字段名**；命名统一为 `<域>_<动作>` 风格。
 
 | 模块 | 工具数 | 入口参数 | 备注 |
 | --- | --- | --- | --- |
-| 患者维度 | 22 | `patientId` / `clinicId` | 2 个检索入口（`patients_list` / `patients_quick_search`）+ 16 个患者主档 / 子表 + **4 支写工具**（患者标签增删、新增线下咨询、删除咨询、积分调整）。2026-10-31 新增 5 个（持券 / 会员身份 / 积分账户 / 积分流水 / 已打标签）；2026-11-13 新增 1 个（患者标签增删）；2026-11-19 新增 2 个（病历 / 影像驳回列表）；2026-11-27 新增 3 个（线下咨询新增 / 咨询删除 / 积分调整） |
+| 患者维度 | 23 | `patientId` / `clinicId` | 2 个检索入口（`patients_list` / `patients_quick_search`）+ 16 个患者主档 / 子表 + **5 支写工具**（患者标签增删、新增 / 修改 / 删除线下咨询、积分调整）。2026-11-27 新增 3 个（线下咨询新增 / 咨询删除 / 积分调整）；2026-12-08 新增 1 个（线下咨询修改） |
 | 门店维度 | 15 | `clinicId` | **均强制**门店参数（核销工具为 `consumeClinicId`）；`bills` / `bill_docs` / `appoints` / `medically_register` / 3 个卡券工具 / `members` **额外强制**日期区间。其中 4 个为 2026-10-31 新增（卡券操作记录 / 发放 / 核销、会员）；2026-11-19 新增 2 个（病历 / 影像驳回列表，**日期可选**）。旧名 `appoints_list` **已从本技能移除** |
 | 员工与组织 | 3 | `clinicId`（部分无参） | 白名单与本人档案 |
 | 企业微信 | 7 | `clinicId`（部分无参） | 好友 / 群 / 消息文本，**含 1 支写工具** `wecom_externalcontact_mark_tag`（2026-11-13 新增） |
 | 基础字典 | 7 | 无（其中 4 支需 `clinicId`） | 字典类别、字典项值、患者标签定义、收费组合、收费项目、预约项目、预约项目类型（`appoints_item_type_list` 无 `clinicId`） |
 | 小程序 SCRM | 1 | `scrmUserId` | 2026-10-31 新增，按小程序用户 ID 查档案 |
-| 技工所与供应链 | 3 | `clinicId` | 技加工单、出库单、出库单明细；均强制门店 + 日期（**跨度最大 1 年**）。2026-11-27 新增 |
-| **合计** | **58** | — | **53 只读 + 5 写**；生产环境**不含** `get_clinic_info`；旧名 `appoints_list` 不收录 |
+| 技工所与供应链 | 6 | `clinicId`（供应商列表无） | 技加工单、入库单、入库明细、出库单、出库明细、供应商列表；门店类均强制门店 + 日期（**跨度最大 1 年**）；供应商列表不分页 |
+| **合计** | **62** | — | **56 只读 + 6 写**；生产环境**不含** `get_clinic_info`；旧名 `appoints_list` 不收录 |
 
-> 上表 **58 = 本技能收录的工具**；服务端 `tools/list` 合计 **59** = 58 + 旧名 `appoints_list`。工具按员工账号授权调用，遇 `[MCP-AUTH-002]` 按铁律 6 申请开通。
+> 上表 **62 = 本技能收录的工具**；服务端 `tools/list` 合计 **63** = 62 + 旧名 `appoints_list`。工具按员工账号授权调用，遇 `[MCP-AUTH-002]` 按铁律 6 申请开通。
 
-#### 一、患者维度（22）
+#### 一、患者维度（23）
 
-> **`clinicId` 语义（患者维度通用）**：`clinicId` **非必填 = 查询该患者相关的全部信息（跨该患者所有门店）**；**传了 `clinicId` = 仅查该门店**。22 支中 3 支强制 `clinicId`（`patients_list` / `patients_quick_search` 两个检索入口 + `patients_consult_submit_offline`），12 支可选、7 支不声明门店参数。
+> **`clinicId` 语义（患者维度通用）**：`clinicId` **非必填 = 查询该患者相关的全部信息（跨该患者所有门店）**；**传了 `clinicId` = 仅查该门店**。23 支中 3 支强制 `clinicId`（`patients_list` / `patients_quick_search` 两个检索入口 + `patients_consult_submit_offline`），12 支可选、8 支不声明门店参数。
 
 | 工具 | 必要参数 | 说明 |
 | --- | --- | --- |
-| `patients_list` | 门店 id（`clinicId`）＋ 三段日期**至少传一段**：`createStartDate`/`createEndDate`、`firstVisitStartDate`/`firstVisitEndDate`、`lastVisitStartDate`/`lastVisitEndDate` | **唯一**能「按时段列患者 / 算新患者数」的入口（查 ES 患者索引）。⚠️ 只传 `clinicId` 会报 `[UPSTREAM_BUSINESS_REJECTED]`，**实为缺日期参数**、不是权限问题；日期跨度 ≤3 个月；总数直接读 `data.total`，无需翻页。可选筛选：`patientId`（按患者 id）、`wd`（查询关键词）、`consultantId`/`nurseId`、`firstSourceName`/`secondSourceName`/`threeSourceName`（建档来源）、`firstVisitDoctor`、`includeLabelIds`/`excludedLabelIds`（标签）、`bindingWecom`（已绑定企微）、`assignments`（患者归属） |
+| `patients_list` | 门店 id（`clinicId`）＋ 三段日期**至少传一段**：`createStartDate`/`createEndDate`、`firstVisitStartDate`/`firstVisitEndDate`、`lastVisitStartDate`/`lastVisitEndDate` | **唯一**能「按时段列患者 / 算新患者数」的入口（查 ES 患者索引）。⚠️ 只传 `clinicId` 会报 `[UPSTREAM_BUSINESS_REJECTED]`，**实为缺日期参数**、不是权限问题；日期跨度 ≤3 个月；总数直接读 `data.total`，无需翻页。可选筛选：`patientId`（按患者 id）、`wd`（查询关键词）、`consultantId`/`nurseId`、`firstSourceName`/`secondSourceName`/`threeSourceName`（建档来源）、`firstVisitDoctor`、`includeLabelIds`/`excludedLabelIds`（标签）、`bindingWecom`（已绑定企微）、`assignments`（患者归属）。🚨 **`includeLabelIds` / `excludedLabelIds` 必须传 `string`（单个标签 id），传数组报 `[MCP-PARAM-001] 类型应为string，路径 /includeLabelIds`**；字段名是复数 `…Ids`（`includeLabelId` 不存在，报「未声明字段」）。⚠️ 它按**建档时间**分段过滤，跨店建档患者可能不在结果里 → 求「全店某标签患者」后，落单对象仍须用 `patients_list_labels` 逐个复核 |
 | `patients_quick_search` | 门店 id（`clinicId`）、搜索条件（`search`） | **快速检索**：仅支持姓名、手机号、病历号；同词字段取并集、多词取交集；`search` 最多 50 字符，支持空格 / Tab / 换行分词。⚠️ **schema 与运行时不一致**（2026-11-27 实测）：`inputSchema.required` 只有 `search`，但省略 `clinicId` 返回 `[TOOL_MAPPING_INVALID] BODY:/clinicId：来源缺失` ⇒ **以运行时为准，`clinicId` 仍必填**并须过白名单。可选 `sortByVisitTime`（按最近就诊时间倒序） |
 | `patients_get_details` | 患者 id（`patientId`） | 按患者 id 聚合返回基本信息与各扩展子表；患者不存在时 `data` 为 null。⚠️ 必填字段名是 **`patientId`**（值为患者 id） |
 | `patients_list_appointments` | 患者 id（`patientId`） | 预约列表（62 字段），含连锁门店的记录。`clinicId` **可选**：不传查该患者全部门店，传则仅该门店；可选日期筛选 `appointStartDate` / `appointEndDate`（预约时间）、`createStartDate` / `createEndDate`（创建时间） |
@@ -196,13 +197,14 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 | `patients_list_memberships` 🆕 | 患者 id（`patientId`） | 患者会员身份：会员分组、状态、开卡 / 到期、折扣率、积分倍率，嵌套 `memberCards[]`。`clinicId` **可选**：不传查该患者全部门店，传则仅该门店。**`data` 直挂数组** |
 | `patients_point_account` 🆕 | 患者 id（`patientId`） | 积分账户：`point`（可用）/ `totalGainPoint`（累计获得）/ `totalUsePoint`（累计使用）。**`data` 是单个对象**；回显的 `tenantId` 不得回填 |
 | `patients_list_point_logs` 🆕 | 患者 id（`patientId`） | 积分流水，分页（`current` / `size` ≤100）；`getWayText` 表示获得方式（如「消费奖励」） |
-| `patients_list_labels` 🆕 | 患者 id（`patientId`） | 患者**已打上的标签**；**`data` 直挂数组**。与门店标签定义 `basedatas_list_label_definitions` 语义不同 |
-| `patients_incremental_submit_labels` 🆕⚠️写 | 患者 id（`patientId`）；新增标签 `addLabelIds` / 删除标签 `deleteLabelIds`，**数组**，**至少一侧非空** | **患者标签增量增删**（5 支写工具之一）。标签 ID 为 **HIS 标签 id**（来源 `basedatas_list_label_definitions`，复核用 `patients_list_labels`）。空数组 = 该侧无操作，**不等于「清空全部标签」**。⚠️ 写操作，须用户显式要求并写后回读，见铁律 14 |
-| `patients_consult_submit_offline` 🆕⚠️写 | `patientId`、`clinicId`、`appointId`、`createEmployeeId`、`consultContent` | **新增一条「已执行」的线下咨询**（5 支写工具之一）。可选 `consultItemIds` / `consultItemNames`（各最多 5 个，不传或传 `0` 时名称记为其他）、`doctorIds`（会诊医生，最多 5 个）、`suggestion` / `remark`（≤1000 字符）、`transactIntent` / `intentDesc` / `followDesc`（取自业务字典）。`clinicId` 限工作诊所范围。⚠️ 写操作，见铁律 14 |
-| `patients_consult_delete_by_id` 🆕⚠️写 | 咨询 id（`id`） | **删除患者咨询**（线上 / 线下均可，5 支写工具之一）；**删除后不可恢复**。写后回读 `patients_list_consults` 确认。⚠️ 见铁律 14 |
-| `patients_submit_points` 🆕⚠️写 | `patientId`、`changePoint` | **调整患者积分**（5 支写工具之一）：增加传正整数、扣减传负整数；`reason` 为空按「手动增加 / 手动扣减」记账；`remark` ≤100 字符。写后回读 `patients_point_account`。⚠️ 见铁律 14 |
+| `patients_list_labels` 🆕 | 患者 id（`patientId`） | 患者**已打上的标签**；**`data` 直挂数组**。🚨 **这是「患者身上有哪些标签」的唯一权威来源**；`basedatas_list_label_definitions`（门店标签定义）**只返回部分标签组**，**不能用它反证「系统没有某标签」**（实测 2026-11-30：定义接口只给 8 个「菌斑控制益处」标签，而患者身上确有「PMTC预防会员」，属另一标签组） |
+| `patients_incremental_submit_labels` ⚠️写 | 患者 id（`patientId`）；新增标签 `addLabelIds` / 删除标签 `deleteLabelIds`，**数组**，**至少一侧非空** | **患者标签增量增删**（6 支写工具之一）。标签 ID 为 **HIS 标签 id**（来源 `basedatas_list_label_definitions`，复核用 `patients_list_labels`）。空数组 = 该侧无操作，**不等于「清空全部标签」**。⚠️ 写操作，须用户显式要求并写后回读，见铁律 14 |
+| `patients_consult_submit_offline` ⚠️写 | `patientId`、`clinicId`、`appointId`、`createEmployeeId`、`consultContent` | **新增一条「已执行」的线下咨询**（6 支写工具之一）。可选 `consultItemIds` / `consultItemNames`（各最多 5 个，不传或传 `0` 时名称记为其他）、`doctorIds`（会诊医生，最多 5 个）、`suggestion` / `remark`（≤1000 字符）、`transactIntent` / `intentDesc` / `followDesc`（取自业务字典）。`clinicId` 限工作诊所范围。⚠️ 写操作，见铁律 14 |
+| `patients_consult_update_offline` 🆕⚠️写 | 咨询 id（`id`）、咨询内容（`consultContent`） | **修改已有线下咨询**（6 支写工具之一）。可选 `createEmployeeId`、`consultItemIds` / `consultItemNames`（逗号分隔，最多 5 个）、`doctorIds`（最多 5 个）、`suggestion`、`transactIntent`、`intentDesc`、`followDesc`、`remark`；咨询内容 / 建议方案 / 备注 ≤1000 字符。无 `clinicId`，对象归属由服务端按租户校验；写前确认原值和新值，写后回读 `patients_list_consults`。⚠️ 见铁律 14 |
+| `patients_consult_delete_by_id` ⚠️写 | 咨询 id（`id`） | **删除患者咨询**（线上 / 线下均可，6 支写工具之一）；**删除后不可恢复**。写后回读 `patients_list_consults` 确认。⚠️ 见铁律 14 |
+| `patients_submit_points` ⚠️写 | `patientId`、`changePoint` | **调整患者积分**（6 支写工具之一）：增加传正整数、扣减传负整数；`reason` 为空按「手动增加 / 手动扣减」记账；`remark` ≤100 字符。写后回读 `patients_point_account`。⚠️ 见铁律 14 |
 
-> 20 个患者主档 / 子表工具（`patients_get_details` + 8 个既有 `patients_list_*` + 5 个 2026-10-31 新增 + 2 个 2026-11-19 驳回列表 + 3 个 2026-11-27 新增 + 1 个标签写工具）中，除 `patients_consult_delete_by_id` 以**咨询 id** 定位外，其余均强制 `patientId` —— 检索入口有两个：**`patients_list`**（按时段 / 条件列患者）与 **`patients_quick_search`**（按姓名 / 手机号 / 病历号快搜）。
+> 21 个患者主档 / 子表工具（`patients_get_details` + 8 个既有 `patients_list_*` + 5 个 2026-10-31 新增 + 2 个 2026-11-19 驳回列表 + 4 个 2026-11-27 / 12-08 咨询与积分写工具 + 1 个标签写工具）中，除 `patients_consult_delete_by_id` / `patients_consult_update_offline` 以**咨询 id** 定位外，其余均强制 `patientId` —— 检索入口有两个：**`patients_list`**（按时段 / 条件列患者）与 **`patients_quick_search`**（按姓名 / 手机号 / 病历号快搜）。
 
 #### 二、门店维度（15）
 
@@ -271,7 +273,7 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 
 #### 七、标签写入（2 个写工具，2026-11-13 新增）
 
-**这是 5 支写工具中的 2 支标签写工具**；另外 3 支（线下咨询新增 / 咨询删除 / 积分调整）见 §B2 一。二者 schema 同构：都是「在原标签基础上**增量**增删」，`addLabelIds` / `deleteLabelIds` 为**标签 ID 数组**，**至少一侧非空**，空数组表示该侧不操作。
+**这是 6 支写工具中的 2 支标签写工具**；另外 4 支（线下咨询新增 / 修改 / 删除、积分调整）见 §B2 一。二者 schema 同构：都是「在原标签基础上**增量**增删」，`addLabelIds` / `deleteLabelIds` 为**标签 ID 数组**，**至少一侧非空**，空数组表示该侧不操作。
 
 | 工具 | 作用对象 | 必填 | 副作用 |
 | --- | --- | --- | --- |
@@ -286,17 +288,20 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 
 > ⚠️ **未实测声明**：两工具本次仅核对 `tools/list` schema，**未实际调用**（避免污染生产数据），返回结构与错误文案均**未验证**。首次使用请先拿 1 个测试患者 / 好友做最小样本，确认返回形态后再常规使用。完整纪律见 [references/label-write.md](references/label-write.md)。
 
-#### 八、技工所与供应链（3，2026-11-27 新增）
+#### 八、技工所与供应链（6）
 
-> 三支工具均**强制门店 + 日期区间**，日期**跨度最大 1 年**（不是 3 个月）；`clinicId` 必须过 §B3.1 白名单。返回字段与返回形态**未实测**（2026-11-27 仅核对 schema），首次使用先做最小样本。
+> 其中 5 支门店类工具**强制门店 + 日期区间**，日期**跨度最大 1 年**（不是 3 个月）；`clinicId` 必须过 §B3.1 白名单。供应商列表无门店 / 日期参数，不分页。2026-12-08 新增 3 个只读工具当前测试账号均返回 `[MCP-AUTH-002]`；运行时字段与返回形态**未实测**，首次使用先申请授权并做最小样本。
 
 | 工具 | 必要参数 | 说明 |
 | --- | --- | --- |
 | `dentallabs_order_list` | 门店 id（`clinicId`）、日期类型（`filterDateType`）、开始 / 结束日期 | 门店**技加工单**列表。`filterDateType`：`1` 创建 / `2` 取件 / `3` 签收 / `4` 验收 / `5` 就诊 / `6` 领件；可选 `doctorId` / `patientId`（精确）、分页 `current` / `size`（默认 100、上限 500） |
+| `supplychains_stock_in_order_list` 🆕 | 门店 id（`clinicId`）、开始 / 结束日期 | 门店**入库单**列表。`status`：`0` 待处理 / `1` 已处理 / `2` 已作废；`orderNo` 模糊，`operatorId` / `creatorId` / `supplierId` 精确；分页 `current` / `size`（默认 100、上限 500）。schema 的 `data` 为分页对象 |
+| `supplychains_stock_in_order_details` 🆕 | 门店 id（`clinicId`）、开始 / 结束日期 | 门店**入库单明细**，查询条件与入库单列表一致；按明细行分页（默认 100、上限 500）。schema 的 `data` 为分页对象 |
 | `supplychains_stock_out_order_list` | 门店 id（`clinicId`）、开始 / 结束日期 | 门店**出库单**列表，按出库日期归集。`status`：`0` 待处理 / `1` 已处理 / `2` 已作废；`orderNo` 模糊、`operatorId` / `creatorId` / `replacerId` 精确；默认 100、上限 500 |
 | `supplychains_stock_out_order_details` | 门店 id（`clinicId`）、开始 / 结束日期 | 门店**出库单明细**，查询条件与出库单列表一致；按未删除明细行分页；默认 100、上限 500 |
+| `supplychains_supplier_list` 🆕 | 无 | **供应商列表**，不分页；`isFilter`：`0` 默认仅启用 / `1` 包含禁用；`name` 支持模糊匹配。schema 的 `data` 直挂数组，`maxItems=1000` |
 
-> 结果形态（分页对象 / 裸数组 / 单对象）**未验证**；首次调用先确认形态，再按 §B3.3 解析。若返回 `[MCP-AUTH-002]`，按铁律 6 申请开通（不同员工账号授权不同，不代表工具不可用）。
+> 以上结果是 **schema 声明形态**，尚未取得运行时样本；首次调用先确认实际形态，再按 §B3.3 解析。若返回 `[MCP-AUTH-002]`，按铁律 6 申请开通（不同员工账号授权不同，不代表工具不可用）。
 
 ### B3 取数范围与调用硬约束
 
@@ -307,7 +312,7 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
   - **客户端闸门（必需）**：任何 `clinicId` 入参**先过工作诊所白名单**，不在名单内一律拒绝并报告 —— **不得因为「服务端也会拦」而省略这一步**。
   - **服务端校验（兜底）**：编造 / 非授权 `clinicId` 返回 **`[UPSTREAM_BUSINESS_REJECTED]`**（`isError:true`）；白名单内真实门店正常返回（`code:200`）。
   - **不得仅凭返回体判越权**：`UPSTREAM_BUSINESS_REJECTED` 是**多因笼统码**（缺必填参数 / 门店不存在或无权 **同码**），见到它**不能直接判越权**，须结合参数自查后再定性。
-  - **日期跨度超限另有一种返回**：卡券 / 会员类工具实测返回 `{"code":400,"success":false,"msg":"查询日期跨度不能超过3个月"}`（2026-10-31，`clinics_list_members`），**不是** `UPSTREAM_BUSINESS_REJECTED`；其余工具未逐个复测。⚠️ **技加工单 / 出库单的上限是 1 年**（不是 3 个月，见 §B2 八）。见 [coupon-member-point.md](references/coupon-member-point.md) §〇。
+  - **日期跨度超限另有一种返回**：卡券 / 会员类工具实测返回 `{"code":400,"success":false,"msg":"查询日期跨度不能超过3个月"}`（2026-10-31，`clinics_list_members`），**不是** `UPSTREAM_BUSINESS_REJECTED`；其余工具未逐个复测。⚠️ **技加工单 / 入库单 / 出库单的上限是 1 年**（不是 3 个月，见 §B2 八）。见 [coupon-member-point.md](references/coupon-member-point.md) §〇。
 - **默认只查归属诊所**（`isDefault="1"`）；多条且无默认标记 → **不许替用户选**，让其指定。
 - **`patients_*` 的 `clinicId` 是「范围开关」，不是必填项**：**不传 = 查询该患者相关的全部信息（跨其所有门店）；传 = 仅查该门店**（12 支可选，见 §B2 一）。因此：用户问「某店」→ 传该店并过白名单；用户问「该患者全部」→ 可不传，但属**跨店取数**，需用户明确要求，输出按门店分别标注、不得以单店代表全部（服务端仍按账号授权范围裁剪）。
 - **跨店需用户显式要求**，且目标 `clinicId` 逐个过白名单；越权即停止并报告，**不得静默跳过或换店替代**。
@@ -366,12 +371,12 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 
 #### 5. 无聚合工具
 
-收录 58 个里没有一个 `reports_*`，除 5 支写工具外所有返回都是明细 / 列表 —— 统计口径（营业额、新患者数、就诊人次、复诊率、发券数、核销数、会员数、技加工单数、出库单数）**一律靠明细求和**。卡券 / 会员 / 积分三域同样没有汇总工具；`total` 是**行数**，不等于金额、也不等于去重患者数，需要按业务口径自行聚合。
+收录 62 个里没有一个 `reports_*`，除 6 支写工具外所有返回都是明细 / 列表 —— 统计口径（营业额、新患者数、就诊人次、复诊率、发券数、核销数、会员数、技加工单数、入库单数、出库单数、供应商数）**一律靠明细 / 列表自行聚合**。卡券 / 会员 / 积分三域同样没有汇总工具；`total` 是**行数**，不等于金额、也不等于去重患者数，需要按业务口径自行聚合。
 
 #### 6. 写操作范围
 
-- **写工具共 5 支**：标签 `patients_incremental_submit_labels` / `wecom_externalcontact_mark_tag`；咨询与积分 `patients_consult_submit_offline` / `patients_consult_delete_by_id` / `patients_submit_points`。除此以外**没有任何**增删改接口（无建档、无改预约、无退费、无发券）。
-- `patients_consult_submit_offline` **收 `clinicId`**（限工作诊所范围），必须过 §B3.1 白名单；其余 4 支写工具**都不收 `clinicId`**（只收 `patientId` / `wecomExternalUserId` / 咨询 `id`），门店白名单闸门**无法直接套用**，对象归属只能由服务端按租户校验 —— 该行为**未实测**，不得假定「跨店也能写」。先取到对象、确认其所属门店在 `employees_list_work_clinic` 白名单内，再执行写。
+- **写工具共 6 支**：标签 `patients_incremental_submit_labels` / `wecom_externalcontact_mark_tag`；咨询 `patients_consult_submit_offline` / `patients_consult_update_offline` / `patients_consult_delete_by_id`；积分 `patients_submit_points`。除此以外**没有任何**增删改接口（无建档、无改预约、无退费、无发券）。
+- `patients_consult_submit_offline` **收 `clinicId`**（限工作诊所范围），必须过 §B3.1 白名单；其余 5 支写工具**都不收 `clinicId`**（只收 `patientId` / `wecomExternalUserId` / 咨询 `id`），门店白名单闸门**无法直接套用**，对象归属只能由服务端按租户校验 —— 该行为**未实测**，不得假定「跨店也能写」。先取到对象、确认其所属门店在 `employees_list_work_clinic` 白名单内，再执行写。
 - **fail-closed 同样适用**：白名单取不到时，不执行任何写操作。
 - **写操作纪律**：用户显式要求、写前列变更确认、单对象、写后回读，见铁律 14。
 
@@ -429,4 +434,4 @@ APP_SECRET=mcp_sk_l2Y4PK-********************-********************-w
 - 字段名用中文 `title`；金额 / 数量类结论**必须写清口径**（营业额还是交易实收、数量是主项目行还是全行）。
 - 涉及多店时**按门店分别给出**，不做单店代表全公司的推断。
 - 遇到 `[MCP-AUTH-002]` 按铁律 6 处理，不要答复「功能没有」。
-- **写操作（打标签）必须单独交代**：改了哪个对象、加了 / 删了哪些标签（写中文名）、**回读结果是否与预期一致**；未回读不得写成「已成功」。
+- **写操作必须单独交代**：标签写说明对象与标签中文名；咨询写说明患者、原 / 新内容或删除记录；积分写说明增减值。所有写操作都必须给出**回读结果是否与预期一致**；未回读不得写成「已成功」。
