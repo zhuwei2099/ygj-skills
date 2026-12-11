@@ -31,6 +31,7 @@
 
 - 平台 → MCP 入口走可信身份桥接；直调原生接口沿用前端认证链路（`Authorization` 客户端认证 + `Blade-Auth` 登录令牌），以部署配置为准。
 - **凭据不进 Body、不作为 Tool 业务参数。**
+- **该表描述原生 / 直调入口。** 经 MCP 工具调用时，调用方不得把 `Blade-TenantId` / `Blade-AccountId` 当业务参数或请求头手工传入；桥接层从 OAuth Token 与服务端授权上下文注入身份。
 
 ### 路径参数
 

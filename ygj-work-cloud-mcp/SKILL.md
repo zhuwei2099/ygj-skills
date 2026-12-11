@@ -1,18 +1,20 @@
 ---
 name: ygj-work-cloud-mcp
 description: 通过 ygj-work-cloud-mcp 接口读写工作云数据，覆盖应用、部门、法人主体、人员与人员所属部门、模型（表单/流程）、权限视图、模型记录（列表/详情/字段变更历史/回收站）、关联表单组件候选记录、Excel 导入模板与任务结果、导入错误明细、数据归档记录、条件计算任务，另含 10 支写工具（保存记录 / 批量改字段 / 单条与批量删除 / 回收站恢复 / 发起流程 / 条件计算重算 / 关联表单批量重建 / 提交 Excel 导入 / 上传业务文件）。当用户提到工作云、工作云应用、表单模型、流程模型、权限视图、模型记录、表单数据、删除记录、恢复记录、新增或修改记录、发起流程、导入记录、导入模板、导入错误明细、归档记录、条件计算、字段变更历史、上传附件、部门、人员、法人主体等操作时使用本技能。
-version: 2026.11.27.2
+version: 2026.12.11.1
 ---
 
 # ygj-work-cloud-mcp 接口
 
 通过 `ygj-work-cloud-mcp` 这个工作云 MCP，从「接通」用到「取到数据」，必要时按纪律写入。
 
-**环境：生产** `https://api-chishu.lifesega.com/v1/mcp`｜**共 31 个工具**（2026-11-27 实测 `tools/list`）｜其中 **21 个只读查询**、**10 个写工具**（保存 / 改字段 / 删除 ×2 / 恢复 / 发起流程 / 重算 / 重建 / 提交 Excel 导入 / 上传业务文件）。
+**环境：生产** `https://api-chishu.lifesega.com/v1/mcp`｜**共 31 个工具**（2026-12-11 复核 `tools/list`；工具集与 2026-11-27 基线一致）｜其中 **21 个只读查询**、**10 个写工具**（保存 / 改字段 / 删除 ×2 / 恢复 / 发起流程 / 重算 / 重建 / 提交 Excel 导入 / 上传业务文件）。
 
 > ⚠️ **接口标签说明**：服务端 `tools/list` **不返回标签字段**（工具定义只有 `name` / `title` / `description` / `inputSchema` / `outputSchema`）。当前凭据可见的 31 个工具全部以 `work_` 开头，即「工作云」这一组；若需要其他标签的接口，必须换用被授权到对应标签的 MCP 账号。
 >
-> ✅ **本次实测**（2026-11-27）：`work_apps_list`、`work_departments_search`、`work_legal_entities_search`、`work_users_departments_list`、`work_models_list`、`work_models_views`、`work_models_form_info`、`work_models_flow_from_info`、`work_models_components`、`work_models_records_search`、`work_models_records_data`、`work_models_records_changes_search`、`work_models_recycle_bin_search`、`work_models_archives_search`、`work_models_calctask_search`、`work_models_imports_list`、`work_models_imports_result`、**`work_models_imports_download_template`**、**`work_models_imports_errors`** 已真实调用并核对返回结构。其中归档 / 条件计算 / 回收站三个只读工具实测返回**空集**，只确认了分页包络，记录字段以 `outputSchema` 为准。
+> ✅ **运行时实测**（2026-11-27）：`work_apps_list`、`work_departments_search`、`work_legal_entities_search`、`work_users_departments_list`、`work_models_list`、`work_models_views`、`work_models_form_info`、`work_models_flow_from_info`、`work_models_components`、`work_models_records_search`、`work_models_records_data`、`work_models_records_changes_search`、`work_models_recycle_bin_search`、`work_models_archives_search`、`work_models_calctask_search`、`work_models_imports_list`、`work_models_imports_result`、**`work_models_imports_download_template`**、**`work_models_imports_errors`** 已真实调用并核对返回结构。其中归档 / 条件计算 / 回收站三个只读工具实测返回**空集**，只确认了分页包络，记录字段以 `outputSchema` 为准。
+>
+> ✅ **schema 复核**（2026-12-11）：生产 `tools/list` 仍返回 31 个名称，required、输入属性与返回形态未发现新增或下架；本次未执行有效写调用。
 >
 > ⚠️ **未执行**：`work_users_search`（会返回人员原始手机号、证件号，避免无必要拉取）、`work_models_components_related_records`（测试租户无关联表单组件），以及**全部 10 支写工具**（避免污染生产数据，仅核对 schema）。这些工具的运行时返回与错误文案以首次实际调用为准。
 >
@@ -23,7 +25,7 @@ version: 2026.11.27.2
 1. **能力边界优先。** 先判断问题是否在 31 个工具范围内，再选工具，不许试错式调用。**没有「处理审批（同意/驳回/转交/撤销）」接口**；能发起的只有 `work_models_process_start`。
 2. **写操作是破坏性或对外可见操作，默认不执行。** 10 支写工具全部适用：① 必须用户明确要求才调用；② 调用前列出「模型 + 字段 + 记录 ID + 影响条数」让用户确认；③ 优先最小范围（单条优先于批量、指定记录优先于全量）；④ **禁止遍历列表批量删改**；⑤ 写后必须回读验证（铁律 11）。逐工具的确认要点见 §B3.7 / §B3.8 / §B3.9。
 3. **不猜 ID。** `appId`、`formId`、`authGroupId`、`fieldId`、`formRecordId`、`formDataId`、`deptId` 都必须从上游工具取，不得编造、不得跨模型复用。
-4. **`authGroupId` 是只读查询的权限视图闸门，不是可选装饰。** 必须来自 `work_models_views`；拿不到视图就不要查记录。（10 支写工具不收 `authGroupId`，权限由服务端按 token 判定。）
+4. **`authGroupId` 是只读查询的权限视图闸门，不是可选装饰。** 必须来自 `work_models_views`；拿不到视图就不要查记录。（10 支写工具不收 `authGroupId`，权限由服务端按 token 判定。）MCP 工具调用也不需要、不得手工填写 `tenantId`、`Blade-TenantId` 或 `Blade-AccountId`；租户与身份由服务端从授权上下文确定。
 5. **字段表述用中文 `title`，调用入参用英文 code。** 面向用户输出「商品名称」「提交时间」这类中文名，请求里仍写 `formId`、`authGroupId`。
 6. **`formItems[].id` 才是字段数据键，`name` 是组件类型。** 详见 §B3.4，这是最容易读错数据的一处。
 7. **隐私最小必要。** `work_users_search` 返回 `phoneNumber`（原始手机号）与 `idNumber`（证件号）；`work_models_records_data` 的 `UserPicker` 元素也可能带原始 `phoneNumber` / `idNumber`，而 `PhoneNumber` / `IdNumber` 组件本身返回**脱敏值**；`work_legal_entities_search` 返回统一社会信用代码；`work_models_imports_list` 的 `fileUrl`、`work_models_archives_search` 的 `fileUrl`、`work_models_imports_download_template` / `work_models_imports_errors` 的 `downloadUrl`、`work_files_upload` 的 `url` 都是可下载裸链。除非用户明确要，不主动整段外发。
